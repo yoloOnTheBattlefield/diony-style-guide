@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Diony's design system: colour tokens, typography, component recipes and screen anatomy, with live swatches.">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; }
+  img, svg { display: block; max-width: 100%; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+</style>
+<title>Diony Design System</title>
+<style>
+  /* ── Tokens ────────────────────────────────────────────────────────────────
+     This page themes with the product's own token set: the light palette is
+     Diony's LIME light theme, the dark palette is its dark theme. Complete
+     light palette on bare :root; dark redefines tokens only. */
+  :root {
+    --shell: #f2f2ef;
+    --cream: #ffffff;
+    --paper: #ffffff;
+    --ink: #191a14;
+    --ink-soft: #3d3e35;
+    --mute: #6f7066;
+    --line: #e4e4de;
+    --line-soft: #f4f4f0;
+    --brand: #edfc47;
+    --brand-soft: #f8fdd6;
+    --brand-hover: #e5f53d;
+    --brand-ink: #191a14;
+    --brand-strong: #5e6b00;
+    --destructive: #d92d20;
+    --destructive-soft: #fdecea;
+    --success: #047857;
+    --success-soft: #ecfdf5;
+    --warning: #b45309;
+    --warning-soft: #fffbeb;
+    --info: #1d4ed8;
+    --info-soft: #eff6ff;
+    --lift-1: 0 1px 2px rgb(25 26 20 / 0.05), 0 12px 28px -18px rgb(25 26 20 / 0.25);
+    --lift-2: 0 1px 2px rgb(25 26 20 / 0.06), 0 4px 10px -6px rgb(25 26 20 / 0.14);
+    --swatch-ring: rgb(25 26 20 / 0.12);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --shell: #0a0a09;
+      --cream: #121210;
+      --paper: #1a1a17;
+      --ink: #f4f4ee;
+      --ink-soft: #cfd0c7;
+      --mute: #8f9086;
+      --line: #2b2b26;
+      --line-soft: #1f1f1b;
+      --brand-soft: #242b06;
+      --brand-strong: #edfc47;
+      --destructive: #ff6b6b;
+      --destructive-soft: #2e1414;
+      --success: #4ade80;
+      --success-soft: #0c2a1c;
+      --warning: #fbbf24;
+      --warning-soft: #2c2008;
+      --info: #60a5fa;
+      --info-soft: #0e1d33;
+      --lift-1: 0 1px 2px rgb(0 0 0 / 0.6), 0 12px 28px -18px rgb(0 0 0 / 0.8);
+      --lift-2: 0 1px 2px rgb(0 0 0 / 0.5);
+      --swatch-ring: rgb(255 255 255 / 0.18);
+    }
+  }
+  :root[data-theme="dark"] {
+    --shell: #0a0a09;
+    --cream: #121210;
+    --paper: #1a1a17;
+    --ink: #f4f4ee;
+    --ink-soft: #cfd0c7;
+    --mute: #8f9086;
+    --line: #2b2b26;
+    --line-soft: #1f1f1b;
+    --brand-soft: #242b06;
+    --brand-strong: #edfc47;
+    --destructive: #ff6b6b;
+    --destructive-soft: #2e1414;
+    --success: #4ade80;
+    --success-soft: #0c2a1c;
+    --warning: #fbbf24;
+    --warning-soft: #2c2008;
+    --info: #60a5fa;
+    --info-soft: #0e1d33;
+    --lift-1: 0 1px 2px rgb(0 0 0 / 0.6), 0 12px 28px -18px rgb(0 0 0 / 0.8);
+    --lift-2: 0 1px 2px rgb(0 0 0 / 0.5);
+    --swatch-ring: rgb(255 255 255 / 0.18);
+  }
+
+  /* Same face + feature settings the product ships. Inter is loaded in-app via
+     @fontsource-variable/inter; here it falls back to the platform UI face. */
+  :root {
+    --sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system,
+      BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  }
+
+  body {
+    background: var(--shell);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .wrap {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 40px 20px 96px;
+  }
+  @media (min-width: 940px) {
+    .wrap { grid-template-columns: 172px minmax(0, 1fr); gap: 56px; padding-top: 64px; }
+  }
+
+  /* ── Index rail ── */
+  .rail { font-size: 12px; }
+  @media (min-width: 940px) {
+    .rail { position: sticky; top: 32px; align-self: start; }
+  }
+  .rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  @media (min-width: 940px) { .rail ol { flex-direction: column; gap: 2px; } }
+  .rail a { color: var(--mute); text-decoration: none; display: block; padding: 2px 0; }
+  .rail a:hover, .rail a:focus-visible { color: var(--ink); }
+
+  main { min-width: 0; display: flex; flex-direction: column; gap: 56px; }
+
+  /* ── Masthead ── */
+  .mast { display: flex; flex-direction: column; gap: 18px; }
+  .mast-top { display: flex; align-items: center; gap: 12px; }
+  .mast h1 {
+    margin: 0;
+    font-size: clamp(30px, 5vw, 42px);
+    line-height: 1.08;
+    font-weight: 600;
+    letter-spacing: -0.028em;
+    text-wrap: balance;
+  }
+  .mast p { margin: 0; max-width: 62ch; color: var(--ink-soft); }
+  .mast .meta { font-family: var(--mono); font-size: 11px; color: var(--mute); letter-spacing: 0.04em; }
+
+  section > h2 {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.018em;
+  }
+  section > .lede { margin: 0 0 22px; max-width: 68ch; color: var(--ink-soft); font-size: 14px; }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--mute);
+    display: block;
+    margin-bottom: 8px;
+  }
+  h3 {
+    margin: 28px 0 10px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.005em;
+  }
+  h3:first-of-type { margin-top: 0; }
+  p { margin: 0 0 12px; }
+  code, .m { font-family: var(--mono); font-size: 0.855em; }
+  code {
+    background: var(--line-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: var(--ink-soft);
+  }
+
+  .card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--lift-2);
+  }
+  .pad { padding: 18px; }
+
+  /* ── Token tables ── */
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 12px; vertical-align: middle; white-space: nowrap; }
+  thead th {
+    font-size: 10.5px;
+    font-family: var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mute);
+    font-weight: 500;
+    border-bottom: 1px solid var(--line);
+    background: var(--line-soft);
+  }
+  tbody tr + tr td { border-top: 1px solid var(--line); }
+  td.name { font-family: var(--mono); font-size: 12px; }
+  td.hex { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  td.note { white-space: normal; color: var(--mute); font-size: 12.5px; min-width: 15ch; }
+  .chip-sw {
+    display: inline-block;
+    width: 26px;
+    height: 16px;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px var(--swatch-ring);
+    vertical-align: -3px;
+  }
+
+  /* ── Type scale ── */
+  .scale { display: flex; flex-direction: column; gap: 2px; }
+  .scale-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px 20px;
+    padding: 12px 0;
+    align-items: baseline;
+  }
+  @media (min-width: 620px) { .scale-row { grid-template-columns: minmax(0, 1fr) 250px; } }
+  .scale-row + .scale-row { border-top: 1px solid var(--line); }
+  .scale-spec { font-family: var(--mono); font-size: 11.5px; color: var(--mute); }
+  .t-h1 { font-size: 30px; font-weight: 600; letter-spacing: -0.025em; }
+  .t-h1s { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
+  .t-page { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+  .t-sec { font-size: 14px; font-weight: 600; }
+  .t-body { font-size: 14px; }
+  .t-meta { font-size: 12px; color: var(--mute); }
+  .t-micro { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+  .t-num { font-size: 14px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; font-family: var(--mono); }
+
+  /* ── Component specimens ── */
+  .specimen {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 18px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .specimen.on-shell { background: var(--shell); }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .btn-default { background: var(--ink); color: var(--cream); }
+  .btn-accent { background: var(--brand); color: var(--brand-ink); }
+  .btn-outline { background: var(--cream); color: var(--ink); border-color: var(--line); }
+  .btn-secondary { background: var(--line-soft); color: var(--ink-soft); }
+  .btn-ghost { background: transparent; color: var(--ink); }
+  .btn-destructive { background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .btn-link { background: none; color: var(--brand-strong); text-decoration: underline; text-underline-offset: 4px; padding: 0; height: auto; }
+  .btn-sm { height: 28px; font-size: 12.8px; padding: 0 10px; border-radius: 7px; }
+  .btn-xs { height: 24px; font-size: 12px; padding: 0 8px; border-radius: 6px; }
+  .btn-lg { height: 36px; }
+  .btn-icon { width: 32px; padding: 0; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid;
+    border-radius: 999px;
+    padding: 2px 9px;
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  .p-slate { border-color: var(--line); background: var(--line-soft); color: var(--mute); }
+  .p-blue { border-color: color-mix(in oklab, var(--info) 30%, transparent); background: color-mix(in oklab, var(--info) 10%, transparent); color: var(--info); }
+  .p-green { border-color: color-mix(in oklab, var(--success) 30%, transparent); background: color-mix(in oklab, var(--success) 10%, transparent); color: var(--success); }
+  .p-amber { border-color: color-mix(in oklab, var(--warning) 30%, transparent); background: color-mix(in oklab, var(--warning) 10%, transparent); color: var(--warning); }
+  .p-red { border-color: color-mix(in oklab, var(--destructive) 30%, transparent); background: color-mix(in oklab, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .p-violet { border-color: rgb(139 92 246 / 0.3); background: rgb(139 92 246 / 0.1); color: #7c3aed; }
+  :root[data-theme="dark"] .p-violet { color: #a78bfa; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .p-violet { color: #a78bfa; } }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--cream);
+    color: var(--mute);
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .toggle.sel { background: var(--line-soft); border-color: var(--ink-soft); color: var(--ink); }
+  .toggle.sel-accent { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+
+  /* ── App-frame anatomy mock ── */
+  .frame {
+    display: flex;
+    background: var(--shell);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    font-size: 12px;
+    min-height: 320px;
+  }
+  .frame-side { width: 168px; flex: none; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+  .frame-brand { height: 40px; display: flex; align-items: center; padding: 0 6px; border-bottom: 1px solid var(--line); margin: -8px -8px 8px; padding-left: 14px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--mute);
+  }
+  .nav-item.active { background: var(--paper); color: var(--ink); font-weight: 500; box-shadow: var(--lift-2); }
+  .nav-dot { width: 13px; height: 13px; border-radius: 3px; background: currentColor; opacity: 0.45; flex: none; }
+  .nav-item.active .nav-dot { background: var(--brand-strong); opacity: 1; }
+  .nav-badge {
+    margin-left: auto;
+    background: var(--brand);
+    color: var(--brand-ink);
+    border-radius: 999px;
+    padding: 1px 6px;
+    font-size: 10px;
+    font-weight: 500;
+  }
+  .frame-main {
+    flex: 1;
+    min-width: 0;
+    margin: 12px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--lift-1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .frame-head { height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .frame-head strong { font-size: 15px; font-weight: 600; letter-spacing: -0.015em; }
+  .frame-filters { display: flex; gap: 6px; padding: 7px 16px; border-bottom: 1px solid var(--line); }
+  .frame-body { padding: 0; overflow-x: auto; }
+  .mini { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .mini thead th { background: color-mix(in oklab, var(--line-soft) 60%, transparent); font-size: 10px; padding: 5px 12px; }
+  .mini td { padding: 7px 12px; border-top: 1px solid color-mix(in oklab, var(--line) 60%, transparent); }
+  .mini .num { font-variant-numeric: tabular-nums; font-family: var(--mono); font-size: 11.5px; }
+  .callout {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px 12px;
+    align-items: start;
+    padding: 14px 16px;
+    border-left: 2px solid var(--brand-strong);
+    background: var(--brand-soft);
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+  }
+  .callout .k { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-strong); padding-top: 3px; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  ul.rules { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 14px; }
+  ul.rules li { padding-left: 2px; }
+  ul.rules strong { font-weight: 600; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 720px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+  .stat {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  .stat .v { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 11.5px; color: var(--mute); margin-top: 2px; }
+  .stat .d { font-size: 11.5px; color: var(--success); margin-top: 6px; }
+
+  pre {
+    margin: 0;
+    padding: 16px;
+    background: var(--cream);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  a { color: var(--brand-strong); }
+  :focus-visible { outline: 2px solid var(--brand-strong); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <nav class="rail" aria-label="Sections">
+    <ol>
+      <li><a href="#identity">Identity</a></li>
+      <li><a href="#color">Color</a></li>
+      <li><a href="#surfaces">Surfaces</a></li>
+      <li><a href="#type">Typography</a></li>
+      <li><a href="#geometry">Geometry</a></li>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#anatomy">Screen anatomy</a></li>
+      <li><a href="#charts">Charts</a></li>
+      <li><a href="#shots">Shooting mocks</a></li>
+      <li><a href="#tokens">Token dump</a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <header class="mast">
+      <div class="mast-top">
+        <svg viewBox="0 0 80 96" width="26" height="31" fill="none" role="img" aria-label="Diony">
+          <path d="M 0 0 L 56 0 L 80 24 L 80 72 L 56 96 L 0 96 Z M 22 14 L 50.2 14 L 66 29.8 L 66 66.2 L 50.2 82 L 22 82 Z" fill="currentColor" fill-rule="evenodd" />
+        </svg>
+        <span class="meta">DIONY PLATFORM · LIME THEME · v2026.08</span>
+      </div>
+      <h1>Diony Design System</h1>
+      <p>The tokens, type, and component recipes the shipped product actually renders — pulled from <code>frontend/src/index.css</code>, <code>lib/themes.ts</code>, and <code>@quddify/ui</code>. Use it to generate marketing mockups that pass as real screenshots.</p>
+    </header>
+
+    <section id="identity">
+      <span class="eyebrow">Identity</span>
+      <h2>One accent, spent deliberately</h2>
+      <p class="lede">Diony is a high-contrast white/black operator UI with a single lime accent. The palette is doing almost nothing on purpose — the lime is the only saturated thing on screen, so it only reads as an accent while it stays rare.</p>
+      <div class="card pad">
+        <ul class="rules">
+          <li><strong>Lime is a fill, never a foreground.</strong> <code>#edfc47</code> on white is ~1.2:1. Lime text, lime icons, lime thin strokes, and lime chart lines are all invalid. For lime-as-a-foreground use <code>--brand-strong</code> <code>#5e6b00</code> (5.9:1 on white); in dark mode <code>--brand-strong</code> <em>is</em> the lime, which clears 17:1 on near-black.</li>
+          <li><strong>The default button is black, not lime.</strong> Neutral carries the UI. The accent is spent on at most one thing per screen: the primary CTA, the active nav item's icon, an "on" toggle, an unread badge, the current step.</li>
+          <li><strong>The mark inherits <code>currentColor</code>, set to <code>--ink</code>.</strong> Asymmetric-stem D on an 80×96 grid, single path with an evenodd counter. No wordmark in the app chrome — the mark alone sits in the 56px sidebar header.</li>
+          <li><strong>Black is off-black.</strong> <code>#191a14</code>, a faint olive bias. Pure <code>#000</code> on <code>#fff</code> is 21:1 and reads harsh next to the lime.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="color">
+      <span class="eyebrow">Color</span>
+      <h2>Fifteen raw tokens, two modes</h2>
+      <p class="lede">Everything themes off these. Semantic shadcn aliases (<code>--background</code>, <code>--primary</code>, <code>--border</code>…) point at them through <code>var()</code>, so a mockup only ever needs the raw values below.</p>
+
+      <h3>Core palette</h3>
+      <div class="card scroll">
+        <table>
+          <thead>
+            <tr><th>Token</th><th>Light</th><th>Dark</th><th>Role</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="name">--shell</td><td class="hex"><span class="chip-sw" style="background:#f2f2ef"></span> #f2f2ef</td><td class="hex"><span class="chip-sw" style="background:#0a0a09"></span> #0a0a09</td><td class="note">Ground under the chrome. The page panel floats on it.</td></tr>
+            <tr><td class="name">--cream</td><td class="hex"><span class="chip-sw" style="background:#ffffff"></span> #ffffff</td><td class="hex"><span class="chip-sw" style="background:#121210"></span> #121210</td><td class="note">Page + component surfaces (inputs, popovers, menus).</td></tr>
+            <tr><td class="name">--paper</td><td class="hex"><span class="chip-sw" style="background:#ffffff"></span> #ffffff</td><td class="hex"><span class="chip-sw" style="background:#1a1a17"></span> #1a1a17</td><td class="note">Cards and the routed panel. Reads against shell, not cream.</td></tr>
+            <tr><td class="name">--ink</td><td class="hex"><span class="chip-sw" style="background:#191a14"></span> #191a14</td><td class="hex"><span class="chip-sw" style="background:#f4f4ee"></span> #f4f4ee</td><td class="note">Body text, the mark, default button fill.</td></tr>
+            <tr><td class="name">--ink-soft</td><td class="hex"><span class="chip-sw" style="background:#3d3e35"></span> #3d3e35</td><td class="hex"><span class="chip-sw" style="background:#cfd0c7"></span> #cfd0c7</td><td class="note">Secondary text, secondary button label.</td></tr>
+            <tr><td class="name">--mute</td><td class="hex"><span class="chip-sw" style="background:#6f7066"></span> #6f7066</td><td class="hex"><span class="chip-sw" style="background:#8f9086"></span> #8f9086</td><td class="note">Meta text, table headers, inactive nav. 5.0:1 on white.</td></tr>
+            <tr><td class="name">--line</td><td class="hex"><span class="chip-sw" style="background:#e4e4de"></span> #e4e4de</td><td class="hex"><span class="chip-sw" style="background:#2b2b26"></span> #2b2b26</td><td class="note">Every border, divider, input edge.</td></tr>
+            <tr><td class="name">--line-soft</td><td class="hex"><span class="chip-sw" style="background:#f4f4f0"></span> #f4f4f0</td><td class="hex"><span class="chip-sw" style="background:#1f1f1b"></span> #1f1f1b</td><td class="note">Muted/secondary fills, table head, hover ground.</td></tr>
+            <tr><td class="name">--brand</td><td class="hex"><span class="chip-sw" style="background:#edfc47"></span> #edfc47</td><td class="hex"><span class="chip-sw" style="background:#edfc47"></span> #edfc47</td><td class="note">The accent fill. Same in both modes.</td></tr>
+            <tr><td class="name">--brand-soft</td><td class="hex"><span class="chip-sw" style="background:#f8fdd6"></span> #f8fdd6</td><td class="hex"><span class="chip-sw" style="background:#242b06"></span> #242b06</td><td class="note">Tinted accent surface (selected card, callout).</td></tr>
+            <tr><td class="name">--brand-hover</td><td class="hex"><span class="chip-sw" style="background:#e5f53d"></span> #e5f53d</td><td class="hex"><span class="chip-sw" style="background:#e5f53d"></span> #e5f53d</td><td class="note">Accent hover. Steps down in shade — never fades to white.</td></tr>
+            <tr><td class="name">--brand-ink</td><td class="hex"><span class="chip-sw" style="background:#191a14"></span> #191a14</td><td class="hex"><span class="chip-sw" style="background:#191a14"></span> #191a14</td><td class="note">What sits ON the lime. 15.4:1.</td></tr>
+            <tr><td class="name">--brand-strong</td><td class="hex"><span class="chip-sw" style="background:#5e6b00"></span> #5e6b00</td><td class="hex"><span class="chip-sw" style="background:#edfc47"></span> #edfc47</td><td class="note">Accent as a foreground: text, icons, focus ring, chart stroke.</td></tr>
+            <tr><td class="name">--destructive</td><td class="hex"><span class="chip-sw" style="background:#d92d20"></span> #d92d20</td><td class="hex"><span class="chip-sw" style="background:#ff6b6b"></span> #ff6b6b</td><td class="note">Danger text + 10% tint fill.</td></tr>
+            <tr><td class="name">--destructive-soft</td><td class="hex"><span class="chip-sw" style="background:#fdecea"></span> #fdecea</td><td class="hex"><span class="chip-sw" style="background:#2e1414"></span> #2e1414</td><td class="note">Danger surface.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Status colors</h3>
+      <p class="lede" style="margin-bottom:14px">App-level semantics, separate from the accent. Used for scores, outcomes, trend, call state.</p>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td class="name">--success</td><td class="hex"><span class="chip-sw" style="background:#047857"></span> #047857</td><td class="hex"><span class="chip-sw" style="background:#4ade80"></span> #4ade80</td><td class="note">Closed, on-pace, up.</td></tr>
+            <tr><td class="name">--success-soft</td><td class="hex"><span class="chip-sw" style="background:#ecfdf5"></span> #ecfdf5</td><td class="hex"><span class="chip-sw" style="background:#0c2a1c"></span> #0c2a1c</td><td class="note">Its surface.</td></tr>
+            <tr><td class="name">--warning</td><td class="hex"><span class="chip-sw" style="background:#b45309"></span> #b45309</td><td class="hex"><span class="chip-sw" style="background:#fbbf24"></span> #fbbf24</td><td class="note">Follow-up due, at risk.</td></tr>
+            <tr><td class="name">--warning-soft</td><td class="hex"><span class="chip-sw" style="background:#fffbeb"></span> #fffbeb</td><td class="hex"><span class="chip-sw" style="background:#2c2008"></span> #2c2008</td><td class="note">Its surface.</td></tr>
+            <tr><td class="name">--info</td><td class="hex"><span class="chip-sw" style="background:#1d4ed8"></span> #1d4ed8</td><td class="hex"><span class="chip-sw" style="background:#60a5fa"></span> #60a5fa</td><td class="note">In progress, neutral state, focus outline in the lead workspace.</td></tr>
+            <tr><td class="name">--info-soft</td><td class="hex"><span class="chip-sw" style="background:#eff6ff"></span> #eff6ff</td><td class="hex"><span class="chip-sw" style="background:#0e1d33"></span> #0e1d33</td><td class="note">Its surface.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Lead-status chips</h3>
+      <p class="lede" style="margin-bottom:14px">Six color tokens a workspace can assign to its own statuses. Recipe is always <code>border 30% · fill 10% · solid text</code>.</p>
+      <div class="specimen">
+        <span class="pill p-slate">No status · 12</span>
+        <span class="pill p-blue">Booked · 34</span>
+        <span class="pill p-green">Closed · 9</span>
+        <span class="pill p-amber">Follow-up · 21</span>
+        <span class="pill p-red">Lost · 47</span>
+        <span class="pill p-violet">Nurture · 6</span>
+      </div>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--mute)">In a filter row only the <em>active</em> chip carries its status color; the rest render neutral. A wall of red/amber/green counts has no entry point.</p>
+    </section>
+
+    <section id="surfaces">
+      <span class="eyebrow">Surfaces</span>
+      <h2>Three layers and a contact shadow</h2>
+      <p class="lede">Depth is <code>shell &lt; cream &lt; paper</code> — three grounds, not a stack of shadows. On light, elevation adds a two-layer shadow: a tight contact layer plus a wide, very soft ambient one. A single blurry shadow is what makes a lifted surface look cheap.</p>
+      <div class="grid-2">
+        <div class="card pad">
+          <div class="t-micro" style="margin-bottom:10px">--lift-1 · panels, FAB</div>
+          <div class="m" style="font-size:11px;color:var(--mute);word-break:break-all">0 1px 2px rgb(25 26 20 / .05),<br>0 12px 28px -18px rgb(25 26 20 / .25)</div>
+          <div style="margin-top:14px;height:52px;border-radius:10px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--lift-1)"></div>
+        </div>
+        <div class="card pad">
+          <div class="t-micro" style="margin-bottom:10px">--lift-2 · active nav row, small cards</div>
+          <div class="m" style="font-size:11px;color:var(--mute);word-break:break-all">0 1px 2px rgb(25 26 20 / .06),<br>0 4px 10px -6px rgb(25 26 20 / .14)</div>
+          <div style="margin-top:14px;height:52px;border-radius:10px;background:var(--paper);border:1px solid var(--line);box-shadow:var(--lift-2)"></div>
+        </div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:var(--mute)">In dark mode a drop shadow reads as dirt, so elevation switches to depth-by-tone with only a faint contact edge: <code>--lift-1</code> becomes <span class="m">0 1px 2px rgb(0 0 0 / .6), 0 12px 28px -18px rgb(0 0 0 / .8)</span>, <code>--lift-2</code> just <span class="m">0 1px 2px rgb(0 0 0 / .5)</span>.</p>
+    </section>
+
+    <section id="type">
+      <span class="eyebrow">Typography</span>
+      <h2>Inter Variable, cv11 + ss01</h2>
+      <p class="lede">One family across the whole product, with stylistic alternates on (<code>font-feature-settings: 'cv11', 'ss01'</code> — single-storey <span class="m">a</span> alternates and disambiguated <span class="m">I/l</span>). Antialiased. Numbers that line up in columns get <code>tabular-nums</code>. The lead workspace pane additionally uses a mono face for figures.</p>
+      <div class="card pad scale">
+        <div class="scale-row"><div class="t-h1">Pipeline</div><div class="scale-spec">page h1 · 30px / 600 / -0.025em<br>drops to 24px under 640px</div></div>
+        <div class="scale-row"><div class="t-page">Leads</div><div class="scale-spec">shell header h1 · 20px / 600 / -0.015em</div></div>
+        <div class="scale-row"><div class="t-sec">Call volume</div><div class="scale-spec">card / section h2 · 14px / 600</div></div>
+        <div class="scale-row"><div class="t-body">Booked, held and closed per day.</div><div class="scale-spec">body · 14px / 400 / 1.5</div></div>
+        <div class="scale-row"><div class="t-meta">Last activity 2 days ago</div><div class="scale-spec">meta · 12px / --mute</div></div>
+        <div class="scale-row"><div class="t-micro">Close rate</div><div class="scale-spec">table head + micro label · 10–12px / 600 / uppercase</div></div>
+        <div class="scale-row"><div class="t-num">$182,400 · 41.7% · 8.6</div><div class="scale-spec">figures · tabular-nums, -0.02em</div></div>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <span class="k">Density</span>
+        <p>The workspace shell runs tight: a 56px header, 32px controls, 13–14px body. It is an operator tool people sit in all day, not a marketing page — a mockup with generous 16px body text and 48px buttons will not look like Diony.</p>
+      </div>
+    </section>
+
+    <section id="geometry">
+      <span class="eyebrow">Geometry</span>
+      <h2>Radius, spacing, measure</h2>
+      <div class="grid-2">
+        <div class="card scroll">
+          <table>
+            <thead><tr><th>Radius</th><th>Value</th><th>Used on</th></tr></thead>
+            <tbody>
+              <tr><td class="name">sm</td><td class="hex">4.8px</td><td class="note">Inline tags</td></tr>
+              <tr><td class="name">md</td><td class="hex">6.4px</td><td class="note">Nav rows, xs/sm buttons</td></tr>
+              <tr><td class="name">lg <span style="color:var(--mute)">(base)</span></td><td class="hex">8px</td><td class="note">Buttons, inputs, chips, stat cards</td></tr>
+              <tr><td class="name">xl</td><td class="hex">11.2px</td><td class="note">The routed panel, card toggles</td></tr>
+              <tr><td class="name">2xl</td><td class="hex">14.4px</td><td class="note">Detail sections, chat bubbles</td></tr>
+              <tr><td class="name">3xl</td><td class="hex">17.6px</td><td class="note">Roleplay participant cards</td></tr>
+              <tr><td class="name">full</td><td class="hex">999px</td><td class="note">Status pills, unread badges, avatars</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card scroll">
+          <table>
+            <thead><tr><th>Spacing token</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td class="name">--space-button-py</td><td class="hex">10px</td></tr>
+              <tr><td class="name">--space-input-py</td><td class="hex">12px</td></tr>
+              <tr><td class="name">--space-card-p</td><td class="hex">24px</td></tr>
+              <tr><td class="name">--space-dialog-p</td><td class="hex">24px</td></tr>
+              <tr><td class="name">--space-row-h</td><td class="hex">40px</td></tr>
+              <tr><td class="name">--space-section-gap</td><td class="hex">24px</td></tr>
+              <tr><td class="name">--space-field-gap</td><td class="hex">8px</td></tr>
+              <tr><td class="name">--space-field-stack</td><td class="hex">16px</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:var(--mute)">A <code>data-density="compact"</code> set exists in <code>@quddify/ui</code> (button 6px, card 16px, row 32px) but the platform does not currently switch it on — shoot the comfortable values above.</p>
+
+      <h3>Page measures</h3>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Width</th><th>Max</th><th>For</th></tr></thead>
+          <tbody>
+            <tr><td class="name">narrow</td><td class="hex">672px</td><td class="note">Forms, settings</td></tr>
+            <tr><td class="name">default</td><td class="hex">896px</td><td class="note">Detail pages</td></tr>
+            <tr><td class="name">wide</td><td class="hex">1024px</td><td class="note">Lists</td></tr>
+            <tr><td class="name">full</td><td class="hex">1152px</td><td class="note">Dashboards</td></tr>
+            <tr><td class="name">table</td><td class="hex">1400px</td><td class="note">The leads grid</td></tr>
+            <tr><td class="name">bleed</td><td class="hex">none</td><td class="note">Edge-to-edge boards</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--mute)">Gutters: <code>16px</code>, rising to <code>32px</code> at ≥640px. Inside the CRM shell it is <code>24px</code> horizontal so the body lines up with the header title above it.</p>
+    </section>
+
+    <section id="components">
+      <span class="eyebrow">Components</span>
+      <h2>The recipes that repeat</h2>
+
+      <h3>Buttons — 32px tall, 8px radius</h3>
+      <div class="specimen">
+        <button class="btn btn-default">Save changes</button>
+        <button class="btn btn-accent">Start call</button>
+        <button class="btn btn-outline">Import</button>
+        <button class="btn btn-secondary">Cancel</button>
+        <button class="btn btn-ghost">Skip</button>
+        <button class="btn btn-destructive">Delete lead</button>
+        <button class="btn btn-link">View recording</button>
+      </div>
+      <div class="specimen" style="margin-top:10px">
+        <button class="btn btn-default btn-xs">xs · 24px</button>
+        <button class="btn btn-default btn-sm">sm · 28px</button>
+        <button class="btn btn-default">default · 32px</button>
+        <button class="btn btn-default btn-lg">lg · 36px</button>
+        <button class="btn btn-outline btn-icon" aria-label="More">⋯</button>
+      </div>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--mute)">Focus is a 3px ring at 50% of <code>--brand-strong</code> plus a solid border. Press nudges the button down 1px. Disabled is 50% opacity, pointer events off.</p>
+
+      <h3>Toggles — geometry matches Button so they sit together</h3>
+      <div class="specimen">
+        <span class="toggle">Unselected</span>
+        <span class="toggle sel">Selected · chip</span>
+        <span class="toggle sel-accent">Selected · accent</span>
+      </div>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--mute)"><strong>chip</strong> for many-on-at-once (filters, statuses) — stays neutral. <strong>accent</strong> for one-of-N where the choice is the point (a call slot, a calling day). <strong>card</strong> for large tiles — tinted surface plus a ring, never a full lime fill.</p>
+
+      <h3>Stat tiles</h3>
+      <div class="grid-2">
+        <div class="stat"><div class="v">41.7%</div><div class="l">Close rate</div><div class="d">▲ 6.2 pts vs last 30d</div></div>
+        <div class="stat"><div class="v">$182,400</div><div class="l">Cash collected</div><div class="d">▲ $23,900</div></div>
+      </div>
+      <p style="margin-top:12px;font-size:13.5px;color:var(--mute)">8px radius, 1px line border, 16px pad, no shadow. Value 22px/600 tabular; label 11.5px muted; delta in <code>--success</code> or <code>--destructive</code>.</p>
+
+      <h3>Empty state</h3>
+      <div class="specimen" style="justify-content:center;padding:44px 24px">
+        <div style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:0">
+          <div style="width:40px;height:40px;border-radius:999px;background:var(--line-soft);color:var(--mute);display:flex;align-items:center;justify-content:center;margin-bottom:12px">☏</div>
+          <p style="margin:0;font-size:14px;font-weight:500">No calls yet</p>
+          <p style="margin:4px 0 0;font-size:14px;color:var(--mute);max-width:38ch">Connect a recorder and calls will land here automatically.</p>
+          <button class="btn btn-outline btn-sm" style="margin-top:16px">Connect Fathom</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="anatomy">
+      <span class="eyebrow">Screen anatomy</span>
+      <h2>The frame every screenshot sits in</h2>
+      <p class="lede">Sidebar on <code>--shell</code> with no right border; the routed page is a <code>--paper</code> panel with a 12px margin, 12px radius, 1px line border and <code>--lift-1</code>. That gutter of shell showing around the panel is the single most recognizable thing about the app — do not crop it out.</p>
+
+      <div class="frame" role="img" aria-label="Diony app frame: sidebar on shell ground, floating paper panel with header, filter row and lead table">
+        <div class="frame-side">
+          <div class="frame-brand">
+            <svg viewBox="0 0 80 96" width="17" height="20" fill="none" aria-hidden="true"><path d="M 0 0 L 56 0 L 80 24 L 80 72 L 56 96 L 0 96 Z M 22 14 L 50.2 14 L 66 29.8 L 66 66.2 L 50.2 82 L 22 82 Z" fill="currentColor" fill-rule="evenodd"/></svg>
+          </div>
+          <span class="nav-item active"><span class="nav-dot"></span>Leads</span>
+          <span class="nav-item"><span class="nav-dot"></span>Inbox<span class="nav-badge">7</span></span>
+          <span class="nav-item"><span class="nav-dot"></span>Calls</span>
+          <span class="nav-item"><span class="nav-dot"></span>Follow-ups</span>
+          <span class="nav-item"><span class="nav-dot"></span>Roleplay</span>
+        </div>
+        <div class="frame-main">
+          <div class="frame-head">
+            <strong>Leads</strong>
+            <span style="margin-left:auto"><button class="btn btn-accent btn-sm">New lead</button></span>
+          </div>
+          <div class="frame-filters">
+            <span class="pill p-slate">All leads · 129</span>
+            <span class="pill p-blue">Booked · 34</span>
+            <span class="pill p-slate">Follow-up · 21</span>
+            <span class="pill p-slate">+3 more</span>
+          </div>
+          <div class="frame-body">
+            <table class="mini">
+              <thead><tr><th>Lead</th><th>Status</th><th>Owner</th><th>Score</th><th>Cash</th></tr></thead>
+              <tbody>
+                <tr><td>Marcus Webb<div style="color:var(--mute);font-size:11px">marcus@northwind.co</div></td><td><span class="pill p-green">Closed</span></td><td>Elias Grant</td><td class="num">8.6</td><td class="num">$12,000</td></tr>
+                <tr><td>Priya Raman<div style="color:var(--mute);font-size:11px">priya@ravel.io</div></td><td><span class="pill p-amber">Follow-up</span></td><td>Dana Cole</td><td class="num">7.1</td><td class="num">—</td></tr>
+                <tr><td>Tom Alvarez<div style="color:var(--mute);font-size:11px">t.alvarez@sable.dev</div></td><td><span class="pill p-blue">Booked</span></td><td>Elias Grant</td><td class="num">6.4</td><td class="num">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card scroll" style="margin-top:16px">
+        <table>
+          <thead><tr><th>Part</th><th>Spec</th></tr></thead>
+          <tbody>
+            <tr><td class="name">Sidebar</td><td class="note">240px expanded / 64px collapsed rail. Transparent on shell, no right border. 56px brand header with a bottom rule, mark only.</td></tr>
+            <tr><td class="name">Nav row</td><td class="note">12px×8px pad, 6px radius, 14px text. Inactive <code>--mute</code>. <strong>Active lifts onto <code>--paper</code></strong> with <code>--lift-2</code>, 500 weight, ink text, and the icon in <code>--brand-strong</code> — never a filled lime block.</td></tr>
+            <tr><td class="name">Unread badge</td><td class="note">Full-radius lime pill, 10px <code>--brand-ink</code> text, right-aligned. On the collapsed rail it degrades to an 8px lime dot.</td></tr>
+            <tr><td class="name">Panel</td><td class="note">12px margin off every edge, 12px radius, 1px <code>--line</code>, <code>--lift-1</code>, <code>--paper</code> fill. Below 768px it goes edge-to-edge with a mobile top bar.</td></tr>
+            <tr><td class="name">Shell header</td><td class="note">56px tall, bottom rule, 16→24px gutter. Title 20px/600, actions right. A second 36px filter row underneath, same rule, holds the status chips.</td></tr>
+            <tr><td class="name">Data table</td><td class="note">13–14px, fixed layout. Head: <code>--line-soft</code> at 40%, 12px uppercase-ish muted labels, 12×6px cells. Rows divided by <code>--line</code> at 60%, 12×9px cells, no zebra.</td></tr>
+            <tr><td class="name">Lead workspace</td><td class="note">Its own tighter world: 13px base, a 300px lead list pane, 11px pills at full radius, mono tabular figures. Scoped under <code>.lw</code> but mapped onto the same tokens.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="charts">
+      <span class="eyebrow">Charts</span>
+      <h2>Recharts, fixed series hexes</h2>
+      <p class="lede">Chart series use literal hexes rather than tokens, so they stay put across themes. Chrome does track the tokens: grid <code>--line</code> dashed <span class="m">3 3</span>, horizontal only; axes stroked <code>--mute</code> with 11px ticks; bars 2–3px top radius.</p>
+      <div class="card scroll">
+        <table>
+          <thead><tr><th>Series</th><th>Hex</th><th>Where</th></tr></thead>
+          <tbody>
+            <tr><td class="name">booked</td><td class="hex"><span class="chip-sw" style="background:#94a3b8"></span> #94a3b8</td><td class="note">Volume bars</td></tr>
+            <tr><td class="name">held</td><td class="hex"><span class="chip-sw" style="background:#6243ff"></span> #6243ff</td><td class="note">Volume + close-rate bars</td></tr>
+            <tr><td class="name">closed</td><td class="hex"><span class="chip-sw" style="background:#16a34a"></span> #16a34a</td><td class="note">Volume, outcome mix, score bands</td></tr>
+            <tr><td class="name">followUp</td><td class="hex"><span class="chip-sw" style="background:#f59e0b"></span> #f59e0b</td><td class="note">Outcome mix</td></tr>
+            <tr><td class="name">lost</td><td class="hex"><span class="chip-sw" style="background:#ef4444"></span> #ef4444</td><td class="note">Outcome mix</td></tr>
+            <tr><td class="name">noShow</td><td class="hex"><span class="chip-sw" style="background:#64748b"></span> #64748b</td><td class="note">Outcome mix</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout" style="margin-top:16px">
+        <span class="k">Drift</span>
+        <p><code>held</code> <span class="m">#6243ff</span> is the <em>previous</em> brand purple, left over from the warm theme. It is still what ships, so a faithful screenshot includes it — but if a mock is meant to show where the product is heading, swap it for a neutral or <code>--brand-strong</code> and keep the lime out of thin strokes.</p>
+      </div>
+      <p style="margin-top:14px;font-size:13.5px;color:var(--mute)">Chart cards: 8px radius, 1px border, 16px pad, 14px/600 title, 12px muted subtitle, no shadow.</p>
+    </section>
+
+    <section id="shots">
+      <span class="eyebrow">Shooting mocks</span>
+      <h2>What makes a fake screenshot read as real</h2>
+      <div class="card pad">
+        <ul class="rules">
+          <li><strong>Budget one lime element per frame.</strong> Two lime things in one screenshot is the fastest tell that a mockup wasn't built from this system. The primary CTA <em>or</em> the active nav icon <em>or</em> the unread badge — pick one to be the hero.</li>
+          <li><strong>Keep the shell gutter.</strong> Crop wide enough that the 12px band of <code>#f2f2ef</code> shows around the floating panel, with the sidebar sitting on that same ground.</li>
+          <li><strong>Light mode is the default look.</strong> Dark is fully supported and shoots well for a "live call" or night-shift narrative, but the product's identity is white-and-lime.</li>
+          <li><strong>Fill it with plausible sales data.</strong> Named reps, real-looking company emails, cash figures in whole dollars, scores to one decimal, dates as <span class="m">Aug 12</span>. Round numbers (100 leads, 50% close rate) look staged.</li>
+          <li><strong>Never ship a real client's data.</strong> Use invented names — or the synthetic <em>Northwind Group</em> demo tenant that already exists in prod for exactly this.</li>
+          <li><strong>Numbers line up.</strong> Any column of figures is tabular; currency and percentages right-align.</li>
+          <li><strong>Density over drama.</strong> 32px buttons, 14px body, 56px header, tight table rows. Blow the type up and it stops looking like an operator tool.</li>
+          <li><strong>Don't invent chrome.</strong> No breadcrumb bars, no top nav, no card grids with accent rails. The app is: shell → sidebar → one floating panel → header → content.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="tokens">
+      <span class="eyebrow">Token dump</span>
+      <h2>Paste-ready</h2>
+      <p class="lede">Drop this into a design tool or a mock HTML page and every recipe above resolves.</p>
+      <pre>:root {
+  --shell:#f2f2ef; --cream:#ffffff; --paper:#ffffff;
+  --ink:#191a14; --ink-soft:#3d3e35; --mute:#6f7066;
+  --line:#e4e4de; --line-soft:#f4f4f0;
+  --brand:#edfc47; --brand-soft:#f8fdd6; --brand-hover:#e5f53d;
+  --brand-ink:#191a14; --brand-strong:#5e6b00;
+  --destructive:#d92d20; --destructive-soft:#fdecea;
+  --success:#047857; --success-soft:#ecfdf5;
+  --warning:#b45309; --warning-soft:#fffbeb;
+  --info:#1d4ed8;    --info-soft:#eff6ff;
+
+  --radius:8px;               /* sm 4.8 · md 6.4 · lg 8 · xl 11.2 · 2xl 14.4 */
+  --lift-1:0 1px 2px rgb(25 26 20/.05), 0 12px 28px -18px rgb(25 26 20/.25);
+  --lift-2:0 1px 2px rgb(25 26 20/.06), 0 4px 10px -6px rgb(25 26 20/.14);
+
+  --font-sans:'Inter Variable','Inter',ui-sans-serif,system-ui,-apple-system,sans-serif;
+  font-feature-settings:'cv11','ss01';
+}
+.dark {
+  --shell:#0a0a09; --cream:#121210; --paper:#1a1a17;
+  --ink:#f4f4ee; --ink-soft:#cfd0c7; --mute:#8f9086;
+  --line:#2b2b26; --line-soft:#1f1f1b;
+  --brand:#edfc47; --brand-soft:#242b06; --brand-hover:#e5f53d;
+  --brand-ink:#191a14; --brand-strong:#edfc47;
+  --destructive:#ff6b6b; --destructive-soft:#2e1414;
+  --success:#4ade80; --success-soft:#0c2a1c;
+  --warning:#fbbf24; --warning-soft:#2c2008;
+  --info:#60a5fa;    --info-soft:#0e1d33;
+  --lift-1:0 1px 2px rgb(0 0 0/.6), 0 12px 28px -18px rgb(0 0 0/.8);
+  --lift-2:0 1px 2px rgb(0 0 0/.5);
+}
+
+/* aliases the components speak in */
+--background:var(--cream);  --foreground:var(--ink);
+--card:var(--paper);        --popover:var(--paper);
+--primary:var(--ink);       --primary-foreground:var(--cream);
+--secondary:var(--line-soft); --secondary-foreground:var(--ink-soft);
+--muted:var(--line-soft);   --muted-foreground:var(--mute);
+--accent:var(--line-soft);  --accent-foreground:var(--ink);
+--border:var(--line);       --input:var(--line);
+--ring:var(--brand-strong);</pre>
+      <p style="margin-top:16px;font-size:13px;color:var(--mute)">Sources: <span class="m">frontend/src/index.css</span> · <span class="m">frontend/src/lib/themes.ts</span> · <span class="m">@quddify/ui/dist/tokens/*.css</span> · <span class="m">frontend/src/components/ui/{button,toggle-button,page,empty-state}.tsx</span> · <span class="m">frontend/src/components/sidebar.tsx</span> · <span class="m">frontend/src/components/crm/dashboard-charts.tsx</span> · <span class="m">frontend/src/lib/lead-status.ts</span></p>
+    </section>
+  </main>
+</div>
+
+</body>
+</html>
